@@ -1,11 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import api from '../api';
+import { useCart } from '../contexts/CartContext';
 import '../App.css'; // Adjust path if necessary
 import './Shop.css';
 
 function Shop() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { addToCart } = useCart();
+
+  const handleAddToCart = (product, event) => {
+    const sourceRect = event.currentTarget.getBoundingClientRect();
+    addToCart(product, 1, sourceRect);
+  };
 
   useEffect(() => {
     // Note: I updated this to the standard Laravel serve URL for stability
@@ -47,7 +54,13 @@ function Shop() {
                     <span className="shop-price">${product.price}</span>
                     <span className="shop-stock">{product.stock} in stock</span>
                   </div>
-                  <button className="shop-button">Add to Cart</button>
+                  <button
+                    className="shop-button"
+                    onClick={(event) => handleAddToCart(product, event)}
+                    disabled={product.stock <= 0}
+                  >
+                    {product.stock > 0 ? 'Add to Cart' : 'Out of Stock'}
+                  </button>
                 </div>
               </div>
             ))
