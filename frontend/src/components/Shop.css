@@ -100,3 +100,13 @@
   color: #007bff;
   margin-top: 100px;
 }
+
+
+.shop-add-to-cart {
+  width: 100%;
+}
+
+.shop-add-to-cart .add-to-cart-btn {
+  width: 100%;
+  border-radius: 10px;
+}

@@ -11,6 +11,16 @@ export const CartProvider = ({ children }) => {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [lastAddedProduct, setLastAddedProduct] = useState(null);
 
+  const normalizeProduct = (product) => {
+    const parsedPrice = Number.parseFloat(product.price);
+
+    return {
+      ...product,
+      price: Number.isFinite(parsedPrice) ? parsedPrice : 0,
+      image: product.image || product.imageUrl || '',
+    };
+  };
+
   // Load cart from localStorage on mount
   useEffect(() => {
     const savedCart = localStorage.getItem('cart');
@@ -37,21 +47,23 @@ export const CartProvider = ({ children }) => {
 
   // Add item to cart
   const addToCart = (product, quantity = 1, sourceRect = null) => {
+    const normalizedProduct = normalizeProduct(product);
+
     setCartItems(prevItems => {
-      const existingItem = prevItems.find(item => item.id === product.id);
+      const existingItem = prevItems.find(item => item.id === normalizedProduct.id);
 
       if (existingItem) {
         return prevItems.map(item =>
-          item.id === product.id
+          item.id === normalizedProduct.id
             ? { ...item, quantity: item.quantity + quantity }
             : item
         );
       } else {
-        return [...prevItems, { ...product, quantity }];
+        return [...prevItems, { ...normalizedProduct, quantity }];
       }
     });
 
-    setLastAddedProduct(product);
+    setLastAddedProduct(normalizedProduct);
     triggerFlyAnimation(sourceRect);
   };
 
